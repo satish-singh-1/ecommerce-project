@@ -1,4 +1,6 @@
 package e_commerce.com.common.enums;
 
-public class CouponType {
+public enum CouponType {
+    PERCENTAGE,
+    FIXED_AMOUNT
 }

@@ -1,4 +1,8 @@
 package e_commerce.com.admin.service;
 
-public class AdminService {
+import e_commerce.com.admin.dto.DashboardResponse;
+
+public interface AdminService {
+
+    DashboardResponse getDashboardStats();
 }

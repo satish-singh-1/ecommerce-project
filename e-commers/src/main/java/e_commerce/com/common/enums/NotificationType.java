@@ -1,4 +1,4 @@
-package e_commerce.com;
+package e_commerce.com.common.enums;
 
 public enum NotificationType {
     ORDER_PLACED,

@@ -5,8 +5,10 @@ import e_commerce.com.category.repository.CategoryRepository;
 import e_commerce.com.common.exception.ResourceNotFoundException;
 import e_commerce.com.product.dto.ProductRequest;
 import e_commerce.com.product.dto.ProductResponse;
+import e_commerce.com.product.dto.ProductSearchRequest;
 import e_commerce.com.product.entity.Product;
 import e_commerce.com.product.repository.ProductRepository;
+import e_commerce.com.product.specification.ProductSpecification;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -91,6 +93,17 @@ public class ProductServiceImpl implements ProductService {
                         new ResourceNotFoundException("Product not found"));
 
         productRepository.delete(product);
+    }
+
+    @Override
+    public List<ProductResponse> searchProducts(ProductSearchRequest searchRequest) {
+
+        return productRepository.findAll(
+                        ProductSpecification.buildSpecification(searchRequest)
+                )
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
     }
 
     private ProductResponse mapToResponse(Product product) {

@@ -1,9 +1,7 @@
 package e_commerce.com.auth.service;
 
-import e_commerce.com.auth.dto.LoginRequest;
-import e_commerce.com.auth.dto.LoginResponse;
-import e_commerce.com.auth.dto.RegisterRequest;
-import e_commerce.com.auth.dto.RegisterResponse;
+import e_commerce.com.auth.dto.*;
+import e_commerce.com.auth.entity.RefreshToken;
 import e_commerce.com.common.enums.Role;
 import e_commerce.com.common.exception.BadRequestException;
 import e_commerce.com.common.exception.UnauthorizedException;
@@ -11,6 +9,7 @@ import e_commerce.com.security.jwt.JwtService;
 import e_commerce.com.user.entity.User;
 import e_commerce.com.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -21,6 +20,10 @@ public class AuthServiceImpl implements AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final RefreshTokenService refreshTokenService;
+
+    @Value("${jwt.expiration}")
+    private long jwtExpiration;
 
     @Override
     public LoginResponse login(LoginRequest request) {
@@ -37,10 +40,15 @@ public class AuthServiceImpl implements AuthService {
             throw new UnauthorizedException("Invalid email or password");
         }
 
-        String token = jwtService.generateToken(user);
+        String accessToken = jwtService.generateToken(user);
+        RefreshToken refreshToken = refreshTokenService.createRefreshToken(user);
 
         return LoginResponse.builder()
-                .token(token)
+                .token(accessToken)
+                .tokenType("Bearer")
+                .expiresIn(jwtExpiration)
+                .role(user.getRole().name())
+                .refreshToken(refreshToken.getToken())
                 .build();
     }
 
@@ -66,5 +74,30 @@ public class AuthServiceImpl implements AuthService {
                 .email(savedUser.getEmail())
                 .role(savedUser.getRole().name())
                 .build();
+    }
+
+    @Override
+    public RefreshTokenResponse refreshToken(RefreshTokenRequest request) {
+
+        RefreshToken refreshToken = refreshTokenService.validateRefreshToken(
+                request.getRefreshToken()
+        );
+
+        User user = refreshToken.getUser();
+        String newAccessToken = jwtService.generateToken(user);
+
+        return RefreshTokenResponse.builder()
+                .accessToken(newAccessToken)
+                .tokenType("Bearer")
+                .expiresIn(jwtExpiration)
+                .build();
+    }
+
+    @Override
+    public void logout(RefreshTokenRequest request) {
+        RefreshToken refreshToken = refreshTokenService.validateRefreshToken(
+                request.getRefreshToken()
+        );
+        refreshTokenService.deleteByUser(refreshToken.getUser());
     }
 }

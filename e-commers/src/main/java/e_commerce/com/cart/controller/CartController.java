@@ -15,14 +15,12 @@ public class CartController {
 
     private final CartService cartService;
 
-    @PostMapping("/{userId}")
+    /** Add a product to the authenticated user's cart */
+    @PostMapping
     public ResponseEntity<ApiResponse<CartResponse>> addToCart(
-            @PathVariable Long userId,
             @RequestBody CartRequest request
     ) {
-
-        CartResponse response =
-                cartService.addToCart(userId, request);
+        CartResponse response = cartService.addToCart(request);
 
         return ResponseEntity.ok(
                 new ApiResponse<>(
@@ -33,13 +31,11 @@ public class CartController {
         );
     }
 
-    @GetMapping("/{userId}")
-    public ResponseEntity<ApiResponse<CartResponse>> getCart(
-            @PathVariable Long userId
-    ) {
+    /** Get the authenticated user's cart */
+    @GetMapping
+    public ResponseEntity<ApiResponse<CartResponse>> getCart() {
 
-        CartResponse response =
-                cartService.getCart(userId);
+        CartResponse response = cartService.getCart();
 
         return ResponseEntity.ok(
                 new ApiResponse<>(
@@ -50,19 +46,13 @@ public class CartController {
         );
     }
 
-    @PutMapping("/{userId}/{productId}")
+    /** Update quantity of a product in the authenticated user's cart */
+    @PutMapping("/{productId}")
     public ResponseEntity<ApiResponse<CartResponse>> updateQuantity(
-            @PathVariable Long userId,
             @PathVariable Long productId,
             @RequestParam Integer quantity
     ) {
-
-        CartResponse response =
-                cartService.updateQuantity(
-                        userId,
-                        productId,
-                        quantity
-                );
+        CartResponse response = cartService.updateQuantity(productId, quantity);
 
         return ResponseEntity.ok(
                 new ApiResponse<>(
@@ -73,13 +63,12 @@ public class CartController {
         );
     }
 
-    @DeleteMapping("/{userId}/{productId}")
+    /** Remove a specific product from the authenticated user's cart */
+    @DeleteMapping("/{productId}")
     public ResponseEntity<ApiResponse<Void>> removeItem(
-            @PathVariable Long userId,
             @PathVariable Long productId
     ) {
-
-        cartService.removeItem(userId, productId);
+        cartService.removeItem(productId);
 
         return ResponseEntity.ok(
                 new ApiResponse<>(
@@ -90,12 +79,11 @@ public class CartController {
         );
     }
 
-    @DeleteMapping("/{userId}")
-    public ResponseEntity<ApiResponse<Void>> clearCart(
-            @PathVariable Long userId
-    ) {
+    /** Clear all items from the authenticated user's cart */
+    @DeleteMapping
+    public ResponseEntity<ApiResponse<Void>> clearCart() {
 
-        cartService.clearCart(userId);
+        cartService.clearCart();
 
         return ResponseEntity.ok(
                 new ApiResponse<>(

@@ -13,6 +13,7 @@ import e_commerce.com.product.repository.ProductRepository;
 import e_commerce.com.user.entity.User;
 import e_commerce.com.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -28,12 +29,21 @@ public class CartServiceImpl implements CartService {
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
 
-    @Override
-    public CartResponse addToCart(Long userId, CartRequest request) {
+    // ──────────────────────────────────────────────────────────────────────────────
+    // Internal helper: get the currently authenticated user from JWT
+    // ──────────────────────────────────────────────────────────────────────────────
+    private User getCurrentUser() {
+        String email = SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getName();
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+    }
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("User not found"));
+    @Override
+    public CartResponse addToCart(CartRequest request) {
+
+        User user = getCurrentUser();
 
         Product product = productRepository.findById(request.getProductId())
                 .orElseThrow(() ->
@@ -52,16 +62,13 @@ public class CartServiceImpl implements CartService {
                 .orElse(null);
 
         if (cartItem == null) {
-
             cartItem = CartItem.builder()
                     .cart(cart)
                     .product(product)
                     .quantity(request.getQuantity())
                     .price(product.getPrice())
                     .build();
-
         } else {
-
             cartItem.setQuantity(
                     cartItem.getQuantity() + request.getQuantity()
             );
@@ -69,68 +76,25 @@ public class CartServiceImpl implements CartService {
 
         cartItemRepository.save(cartItem);
 
-        return getCart(userId);
+        return buildCartResponse(user, cart);
     }
 
     @Override
-    public CartResponse getCart(Long userId) {
+    public CartResponse getCart() {
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("User not found"));
+        User user = getCurrentUser();
 
         Cart cart = cartRepository.findByUser(user)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Cart not found"));
 
-        List<CartItem> items = cartItemRepository.findByCart(cart);
-
-        List<CartItemResponse> responses = new ArrayList<>();
-
-        BigDecimal total = BigDecimal.ZERO;
-
-        int totalItems = 0;
-
-        for (CartItem item : items) {
-
-            BigDecimal itemTotal = item.getPrice()
-                    .multiply(BigDecimal.valueOf(item.getQuantity()));
-
-            total = total.add(itemTotal);
-
-            totalItems += item.getQuantity();
-
-            responses.add(
-                    CartItemResponse.builder()
-                            .productId(item.getProduct().getId())
-                            .productName(item.getProduct().getName())
-                            .imageUrl(item.getProduct().getImageUrl())
-                            .price(item.getPrice())
-                            .quantity(item.getQuantity())
-                            .totalPrice(itemTotal)
-                            .build()
-            );
-        }
-
-        return CartResponse.builder()
-                .cartId(cart.getId())
-                .userId(user.getId())
-                .items(responses)
-                .totalAmount(total)
-                .totalItems(totalItems)
-                .build();
+        return buildCartResponse(user, cart);
     }
 
     @Override
-    public CartResponse updateQuantity(
-            Long userId,
-            Long productId,
-            Integer quantity
-    ) {
+    public CartResponse updateQuantity(Long productId, Integer quantity) {
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("User not found"));
+        User user = getCurrentUser();
 
         Cart cart = cartRepository.findByUser(user)
                 .orElseThrow(() ->
@@ -152,18 +116,13 @@ public class CartServiceImpl implements CartService {
             cartItemRepository.save(cartItem);
         }
 
-        return getCart(userId);
+        return buildCartResponse(user, cart);
     }
 
     @Override
-    public void removeItem(
-            Long userId,
-            Long productId
-    ) {
+    public void removeItem(Long productId) {
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("User not found"));
+        User user = getCurrentUser();
 
         Cart cart = cartRepository.findByUser(user)
                 .orElseThrow(() ->
@@ -180,17 +139,53 @@ public class CartServiceImpl implements CartService {
 
         cartItemRepository.delete(cartItem);
     }
-    @Override
-    public void clearCart(Long userId) {
 
-        User user = userRepository.findById(userId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("User not found"));
+    @Override
+    public void clearCart() {
+
+        User user = getCurrentUser();
 
         Cart cart = cartRepository.findByUser(user)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Cart not found"));
 
         cartItemRepository.deleteByCart(cart);
+    }
+
+    // ──────────────────────────────────────────────────────────────────────────────
+    // Internal helper: build CartResponse from Cart
+    // ──────────────────────────────────────────────────────────────────────────────
+    private CartResponse buildCartResponse(User user, Cart cart) {
+
+        List<CartItem> items = cartItemRepository.findByCart(cart);
+        List<CartItemResponse> responses = new ArrayList<>();
+        BigDecimal total = BigDecimal.ZERO;
+        int totalItems = 0;
+
+        for (CartItem item : items) {
+            BigDecimal itemTotal = item.getPrice()
+                    .multiply(BigDecimal.valueOf(item.getQuantity()));
+            total = total.add(itemTotal);
+            totalItems += item.getQuantity();
+
+            responses.add(
+                    CartItemResponse.builder()
+                            .productId(item.getProduct().getId())
+                            .productName(item.getProduct().getName())
+                            .imageUrl(item.getProduct().getImageUrl())
+                            .price(item.getPrice())
+                            .quantity(item.getQuantity())
+                            .totalPrice(itemTotal)
+                            .build()
+            );
+        }
+
+        return CartResponse.builder()
+                .cartId(cart.getId())
+                .userId(user.getId())
+                .items(responses)
+                .totalAmount(total)
+                .totalItems(totalItems)
+                .build();
     }
 }

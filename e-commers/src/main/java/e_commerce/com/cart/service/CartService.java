@@ -5,27 +5,13 @@ import e_commerce.com.cart.dto.CartResponse;
 
 public interface CartService {
 
-    CartResponse addToCart(
-            Long userId,
-            CartRequest request
-    );
+    CartResponse addToCart(CartRequest request);
 
-    CartResponse getCart(
-            Long userId
-    );
+    CartResponse getCart();
 
-    CartResponse updateQuantity(
-            Long userId,
-            Long productId,
-            Integer quantity
-    );
+    CartResponse updateQuantity(Long productId, Integer quantity);
 
-    void removeItem(
-            Long userId,
-            Long productId
-    );
+    void removeItem(Long productId);
 
-    void clearCart(
-            Long userId
-    );
+    void clearCart();
 }

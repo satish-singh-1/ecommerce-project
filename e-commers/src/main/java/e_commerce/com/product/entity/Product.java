@@ -1,6 +1,7 @@
 package e_commerce.com.product.entity;
 
 import e_commerce.com.category.entity.Category;
+import e_commerce.com.common.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -13,10 +14,12 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Product {
+@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
+public class Product extends BaseEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Long id;
 
     @Column(nullable = false)
@@ -33,7 +36,8 @@ public class Product {
 
     private String imageUrl;
 
-    private Boolean active;
+    @Builder.Default
+    private Boolean active = true;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id", nullable = false)

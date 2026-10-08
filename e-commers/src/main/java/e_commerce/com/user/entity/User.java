@@ -1,18 +1,23 @@
 package e_commerce.com.user.entity;
 
-
+import e_commerce.com.common.BaseEntity;
 import e_commerce.com.common.enums.Role;
 import jakarta.persistence.*;
 import lombok.*;
-@Builder
+
 @Entity
-@Data
 @Table(name = "users")
-@AllArgsConstructor
+@Getter
+@Setter
 @NoArgsConstructor
-public class User {
+@AllArgsConstructor
+@Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = false)
+public class User extends BaseEntity {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @EqualsAndHashCode.Include
     private Long id;
 
     @Column(nullable = false)
@@ -27,6 +32,4 @@ public class User {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role;
-
-
 }

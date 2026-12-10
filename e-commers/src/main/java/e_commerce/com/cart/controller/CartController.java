@@ -4,6 +4,7 @@ import e_commerce.com.cart.dto.CartRequest;
 import e_commerce.com.cart.dto.CartResponse;
 import e_commerce.com.cart.service.CartService;
 import e_commerce.com.common.response.ApiResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,7 +19,7 @@ public class CartController {
     /** Add a product to the authenticated user's cart */
     @PostMapping
     public ResponseEntity<ApiResponse<CartResponse>> addToCart(
-            @RequestBody CartRequest request
+            @Valid @RequestBody CartRequest request
     ) {
         CartResponse response = cartService.addToCart(request);
 

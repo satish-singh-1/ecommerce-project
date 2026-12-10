@@ -7,6 +7,7 @@ import e_commerce.com.cart.entity.Cart;
 import e_commerce.com.cart.entity.CartItem;
 import e_commerce.com.cart.repository.CartItemRepository;
 import e_commerce.com.cart.repository.CartRepository;
+import e_commerce.com.common.exception.BadRequestException;
 import e_commerce.com.common.exception.ResourceNotFoundException;
 import e_commerce.com.product.entity.Product;
 import e_commerce.com.product.repository.ProductRepository;
@@ -15,6 +16,7 @@ import e_commerce.com.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -22,6 +24,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class CartServiceImpl implements CartService {
 
     private final CartRepository cartRepository;
@@ -29,9 +32,6 @@ public class CartServiceImpl implements CartService {
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
 
-    // ──────────────────────────────────────────────────────────────────────────────
-    // Internal helper: get the currently authenticated user from JWT
-    // ──────────────────────────────────────────────────────────────────────────────
     private User getCurrentUser() {
         String email = SecurityContextHolder.getContext()
                 .getAuthentication()
@@ -49,6 +49,10 @@ public class CartServiceImpl implements CartService {
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Product not found"));
 
+        if (Boolean.FALSE.equals(product.getActive())) {
+            throw new BadRequestException("Product is currently unavailable");
+        }
+
         Cart cart = cartRepository.findByUser(user)
                 .orElseGet(() -> {
                     Cart newCart = Cart.builder()
@@ -61,17 +65,28 @@ public class CartServiceImpl implements CartService {
                 .findByCartAndProduct(cart, product)
                 .orElse(null);
 
+        int newQuantity = (cartItem == null)
+                ? request.getQuantity()
+                : cartItem.getQuantity() + request.getQuantity();
+
+        if (product.getStock() < newQuantity) {
+            throw new BadRequestException(
+                    "Insufficient stock for product: " + product.getName()
+                            + " (available: " + product.getStock() + ")"
+            );
+        }
+
         if (cartItem == null) {
             cartItem = CartItem.builder()
                     .cart(cart)
                     .product(product)
-                    .quantity(request.getQuantity())
+                    .quantity(newQuantity)
                     .price(product.getPrice())
                     .build();
+            cart.getItems().add(cartItem);
         } else {
-            cartItem.setQuantity(
-                    cartItem.getQuantity() + request.getQuantity()
-            );
+            cartItem.setQuantity(newQuantity);
+            cartItem.setPrice(product.getPrice());
         }
 
         cartItemRepository.save(cartItem);
@@ -80,6 +95,7 @@ public class CartServiceImpl implements CartService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public CartResponse getCart() {
 
         User user = getCurrentUser();
@@ -110,9 +126,20 @@ public class CartServiceImpl implements CartService {
                         new ResourceNotFoundException("Cart item not found"));
 
         if (quantity <= 0) {
+            cart.getItems().remove(cartItem);
             cartItemRepository.delete(cartItem);
         } else {
+            if (Boolean.FALSE.equals(product.getActive())) {
+                throw new BadRequestException("Product is currently unavailable");
+            }
+            if (product.getStock() < quantity) {
+                throw new BadRequestException(
+                        "Insufficient stock for product: " + product.getName()
+                                + " (available: " + product.getStock() + ")"
+                );
+            }
             cartItem.setQuantity(quantity);
+            cartItem.setPrice(product.getPrice());
             cartItemRepository.save(cartItem);
         }
 
@@ -137,6 +164,7 @@ public class CartServiceImpl implements CartService {
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Cart item not found"));
 
+        cart.getItems().remove(cartItem);
         cartItemRepository.delete(cartItem);
     }
 
@@ -149,12 +177,10 @@ public class CartServiceImpl implements CartService {
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Cart not found"));
 
+        cart.getItems().clear();
         cartItemRepository.deleteByCart(cart);
     }
 
-    // ──────────────────────────────────────────────────────────────────────────────
-    // Internal helper: build CartResponse from Cart
-    // ──────────────────────────────────────────────────────────────────────────────
     private CartResponse buildCartResponse(User user, Cart cart) {
 
         List<CartItem> items = cartItemRepository.findByCart(cart);

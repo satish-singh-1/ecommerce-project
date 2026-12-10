@@ -644,7 +644,7 @@ SecurityUtils.isAuthenticated()
 
 ### `application.properties`
 ```properties
-spring.application.name=e-commers
+spring.application.name=shopstack-api
 
 # Database (update credentials before running)
 spring.datasource.url=jdbc:mysql://localhost:3306/ecommerce_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true
@@ -670,7 +670,7 @@ management.endpoints.web.exposure.include=health,info
 Registers a `ModelMapper` Spring bean for object-to-object mapping.
 
 ### `SwaggerConfig`
-- Configures OpenAPI title "E-Commerce API"
+- Configures OpenAPI title "ShopStack E-Commerce API"
 - Adds global JWT Bearer security scheme
 - The lock icon in Swagger UI covers all endpoints
 
@@ -952,7 +952,7 @@ mvn spring-boot:run
 ```
 or:
 ```bash
-java -jar target/auth-service-0.0.1-SNAPSHOT.jar
+java -jar target/shopstack-api-0.0.1-SNAPSHOT.jar
 ```
 
 ### Step 4: Access

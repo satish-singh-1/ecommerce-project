@@ -1,6 +1,6 @@
-# E-Commerce REST API
+# ShopStack API
 
-[![Java CI with Maven](https://github.com/satish-singh-1/ecommerce-project/actions/workflows/ci.yml/badge.svg)](https://github.com/satish-singh-1/ecommerce-project/actions/workflows/ci.yml)
+[![Java CI with Maven](https://github.com/satish-singh-1/shopstack-api/actions/workflows/ci.yml/badge.svg)](https://github.com/satish-singh-1/shopstack-api/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Java](https://img.shields.io/badge/Java-21-orange.svg?logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/21/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.16-brightgreen.svg?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
@@ -56,7 +56,7 @@ A production-structured **E-Commerce Backend REST API** built with **Java 21** a
 ## Architecture & Project Structure
 
 ```text
-ecommerce-project/
+shopstack-api/
 └── e-commers/
     ├── pom.xml
     ├── .env.example
@@ -99,8 +99,8 @@ ecommerce-project/
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/satish-singh-1/ecommerce-project.git
-cd ecommerce-project/e-commers
+git clone https://github.com/satish-singh-1/shopstack-api.git
+cd shopstack-api/e-commers
 ```
 
 ### 2. Configure Environment Variables

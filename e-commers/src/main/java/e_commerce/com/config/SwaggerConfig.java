@@ -19,9 +19,9 @@ public class SwaggerConfig {
         return new OpenAPI()
                 .info(
                         new Info()
-                                .title("E-Commerce API")
+                                .title("ShopStack E-Commerce API")
                                 .version("1.0")
-                                .description("REST API documentation for E-Commerce Application")
+                                .description("REST API documentation for ShopStack E-Commerce Application")
                 )
                 .addSecurityItem(
                         new SecurityRequirement().addList(securitySchemeName)

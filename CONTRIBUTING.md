@@ -1,4 +1,4 @@
-# Contributing to E-Commerce REST API
+# Contributing to ShopStack API
 
 Thank you for your interest in contributing! Please follow these guidelines to keep the codebase clean, secure, and consistent.
 
@@ -6,8 +6,8 @@ Thank you for your interest in contributing! Please follow these guidelines to k
 
 1. Fork the repository and clone your fork:
    ```bash
-   git clone https://github.com/<your-username>/ecommerce-project.git
-   cd ecommerce-project/e-commers
+   git clone https://github.com/<your-username>/shopstack-api.git
+   cd shopstack-api/e-commers
    ```
 2. Create a feature or fix branch from `main`:
    ```bash

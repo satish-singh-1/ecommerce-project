@@ -1,7 +1,7 @@
 services:
   mysql:
     image: mysql:8.4
-    container_name: ecommerce-mysql
+    container_name: shopstack-mysql
     restart: unless-stopped
     environment:
       MYSQL_DATABASE: ecommerce_db
@@ -20,7 +20,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: ecommerce-api
+    container_name: shopstack-api
     restart: unless-stopped
     depends_on:
       mysql:

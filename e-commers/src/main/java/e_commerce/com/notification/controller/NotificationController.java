@@ -4,6 +4,8 @@ import e_commerce.com.common.response.ApiResponse;
 import e_commerce.com.notification.dto.NotificationResponse;
 import e_commerce.com.notification.service.NotificationService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,20 +19,21 @@ public class NotificationController {
     private final NotificationService notificationService;
 
     @GetMapping
-    public ResponseEntity<ApiResponse<List<NotificationResponse>>> getMyNotifications() {
-
+    public ResponseEntity<ApiResponse<Page<NotificationResponse>>> getMyNotifications(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
         return ResponseEntity.ok(
                 new ApiResponse<>(
                         true,
                         "Notifications fetched successfully",
-                        notificationService.getMyNotifications()
+                        notificationService.getMyNotifications(PageRequest.of(page, size))
                 )
         );
     }
 
     @GetMapping("/unread")
     public ResponseEntity<ApiResponse<List<NotificationResponse>>> getUnreadNotifications() {
-
         return ResponseEntity.ok(
                 new ApiResponse<>(
                         true,
@@ -57,7 +60,6 @@ public class NotificationController {
 
     @PatchMapping("/read-all")
     public ResponseEntity<ApiResponse<Void>> markAllAsRead() {
-
         notificationService.markAllAsRead();
 
         return ResponseEntity.ok(

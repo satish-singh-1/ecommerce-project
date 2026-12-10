@@ -1,5 +1,6 @@
 package e_commerce.com.review.service;
 
+import e_commerce.com.common.enums.Role;
 import e_commerce.com.common.exception.BadRequestException;
 import e_commerce.com.common.exception.ResourceNotFoundException;
 import e_commerce.com.product.entity.Product;
@@ -11,14 +12,17 @@ import e_commerce.com.review.repository.ReviewRepository;
 import e_commerce.com.user.entity.User;
 import e_commerce.com.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class ReviewServiceImpl implements ReviewService {
 
     private final ReviewRepository reviewRepository;
@@ -104,8 +108,9 @@ public class ReviewServiceImpl implements ReviewService {
         Review review = reviewRepository.findById(reviewId)
                 .orElseThrow(() -> new ResourceNotFoundException("Review not found"));
 
-        if (!review.getUser().getId().equals(user.getId())) {
-            throw new BadRequestException("You can only delete your own reviews");
+        if (!review.getUser().getId().equals(user.getId())
+                && user.getRole() != Role.ROLE_ADMIN) {
+            throw new AccessDeniedException("You can only delete your own reviews");
         }
 
         reviewRepository.delete(review);

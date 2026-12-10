@@ -4,6 +4,7 @@ import e_commerce.com.common.response.ApiResponse;
 import e_commerce.com.review.dto.ReviewRequest;
 import e_commerce.com.review.dto.ReviewResponse;
 import e_commerce.com.review.service.ReviewService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,7 +21,7 @@ public class ReviewController {
 
     @PostMapping
     public ResponseEntity<ApiResponse<ReviewResponse>> addReview(
-            @RequestBody ReviewRequest request
+            @Valid @RequestBody ReviewRequest request
     ) {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -48,7 +49,6 @@ public class ReviewController {
 
     @GetMapping("/my-reviews")
     public ResponseEntity<ApiResponse<List<ReviewResponse>>> getMyReviews() {
-
         return ResponseEntity.ok(
                 new ApiResponse<>(
                         true,
@@ -61,7 +61,7 @@ public class ReviewController {
     @PutMapping("/{reviewId}")
     public ResponseEntity<ApiResponse<ReviewResponse>> updateReview(
             @PathVariable Long reviewId,
-            @RequestBody ReviewRequest request
+            @Valid @RequestBody ReviewRequest request
     ) {
         return ResponseEntity.ok(
                 new ApiResponse<>(

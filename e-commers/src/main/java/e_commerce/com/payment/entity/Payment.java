@@ -1,4 +1,4 @@
-package e_commerce.com.pement.entity;
+package e_commerce.com.payment.entity;
 
 import e_commerce.com.common.enums.PaymentMethod;
 import e_commerce.com.common.enums.PaymentStatus;

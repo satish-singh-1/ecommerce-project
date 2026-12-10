@@ -1,4 +1,4 @@
-package e_commerce.com.pement.dto;
+package e_commerce.com.payment.dto;
 
 import e_commerce.com.common.enums.PaymentMethod;
 import e_commerce.com.common.enums.PaymentStatus;

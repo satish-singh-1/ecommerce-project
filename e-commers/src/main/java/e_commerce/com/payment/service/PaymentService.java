@@ -1,7 +1,7 @@
-package e_commerce.com.pement.service;
+package e_commerce.com.payment.service;
 
-import e_commerce.com.pement.dto.PaymentRequest;
-import e_commerce.com.pement.dto.PaymentResponse;
+import e_commerce.com.payment.dto.PaymentRequest;
+import e_commerce.com.payment.dto.PaymentResponse;
 
 import java.util.List;
 

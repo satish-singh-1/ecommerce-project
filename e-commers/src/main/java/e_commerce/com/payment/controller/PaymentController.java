@@ -1,12 +1,14 @@
-package e_commerce.com.pement.controller;
+package e_commerce.com.payment.controller;
 
 import e_commerce.com.common.response.ApiResponse;
-import e_commerce.com.pement.dto.PaymentRequest;
-import e_commerce.com.pement.dto.PaymentResponse;
-import e_commerce.com.pement.service.PaymentService;
+import e_commerce.com.payment.dto.PaymentRequest;
+import e_commerce.com.payment.dto.PaymentResponse;
+import e_commerce.com.payment.service.PaymentService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,7 +22,7 @@ public class PaymentController {
 
     @PostMapping
     public ResponseEntity<ApiResponse<PaymentResponse>> processPayment(
-            @RequestBody PaymentRequest request
+            @Valid @RequestBody PaymentRequest request
     ) {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -46,9 +48,10 @@ public class PaymentController {
         );
     }
 
+    /** Get all payments — ADMIN ONLY */
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<List<PaymentResponse>>> getAllPayments() {
-
         return ResponseEntity.ok(
                 new ApiResponse<>(
                         true,

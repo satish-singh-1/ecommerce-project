@@ -2,6 +2,8 @@ package e_commerce.com.auth;
 
 import e_commerce.com.auth.dto.LoginRequest;
 import e_commerce.com.auth.dto.LoginResponse;
+import e_commerce.com.auth.dto.RefreshTokenRequest;
+import e_commerce.com.auth.dto.RefreshTokenResponse;
 import e_commerce.com.auth.dto.RegisterRequest;
 import e_commerce.com.auth.dto.RegisterResponse;
 import e_commerce.com.auth.entity.RefreshToken;
@@ -166,5 +168,46 @@ class AuthServiceImplTest {
                 .hasMessage("Email already in use");
 
         then(userRepository).should(never()).save(any(User.class));
+    }
+
+    // ─── Refresh & Logout Tests ──────────────────────────────────────────────────
+
+    @Test
+    @DisplayName("refreshToken() - should rotate refresh token and issue new access token")
+    void refreshToken_ValidToken_RotatesAndReturnsTokens() {
+        RefreshTokenRequest request = new RefreshTokenRequest();
+        request.setRefreshToken("mock-refresh-token-uuid");
+
+        RefreshToken rotated = RefreshToken.builder()
+                .id(2L)
+                .token("new-rotated-refresh-token")
+                .user(mockUser)
+                .expiryDate(Instant.now().plusSeconds(604800))
+                .build();
+
+        given(refreshTokenService.validateRefreshToken("mock-refresh-token-uuid"))
+                .willReturn(mockRefreshToken);
+        given(jwtService.generateToken(mockUser)).willReturn("new-access-jwt");
+        given(refreshTokenService.createRefreshToken(mockUser)).willReturn(rotated);
+
+        RefreshTokenResponse response = authService.refreshToken(request);
+
+        assertThat(response.getAccessToken()).isEqualTo("new-access-jwt");
+        assertThat(response.getRefreshToken()).isEqualTo("new-rotated-refresh-token");
+        assertThat(response.getTokenType()).isEqualTo("Bearer");
+    }
+
+    @Test
+    @DisplayName("logout() - should delete user refresh tokens")
+    void logout_ValidToken_DeletesUserTokens() {
+        RefreshTokenRequest request = new RefreshTokenRequest();
+        request.setRefreshToken("mock-refresh-token-uuid");
+
+        given(refreshTokenService.validateRefreshToken("mock-refresh-token-uuid"))
+                .willReturn(mockRefreshToken);
+
+        authService.logout(request);
+
+        then(refreshTokenService).should().deleteByUser(mockUser);
     }
 }

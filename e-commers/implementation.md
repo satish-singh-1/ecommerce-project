@@ -134,13 +134,21 @@ e-commers/
         │           │   │             OrderItemRepository.java
         │           │   └── service/OrderService.java
         │           │              OrderServiceImpl.java
-        │           ├── pement/                       (payment module - typo in pkg name)
+        │           ├── payment/
         │           │   ├── controller/PaymentController.java
         │           │   ├── dto/PaymentRequest.java, PaymentResponse.java
         │           │   ├── entity/Payment.java
         │           │   ├── repository/PaymentRepository.java
         │           │   └── service/PaymentService.java
         │           │              PaymentServiceImpl.java
+        │           ├── coupon/
+        │           │   ├── controller/CouponController.java
+        │           │   ├── dto/CouponRequest.java, CouponResponse.java
+        │           │   │       CouponValidationResponse.java
+        │           │   ├── entity/Coupon.java
+        │           │   ├── repository/CouponRepository.java
+        │           │   └── service/CouponService.java
+        │           │              CouponServiceImpl.java
         │           ├── product/
         │           │   ├── controller/ProductController.java
         │           │   ├── dto/ProductRequest.java, ProductResponse.java
@@ -482,8 +490,8 @@ PENDING → CONFIRMED → PROCESSING → SHIPPED → DELIVERED
 
 ### 6.9 Payment Module
 
-**Package:** `e_commerce.com.pement` *(typo — should be `payment`)*  
-**Purpose:** Records payment for an order and updates order's payment status.
+**Package:** `e_commerce.com.payment`  
+**Purpose:** Records payment for an order (with ownership & status validation), updates order's payment status, and sends payment confirmation notification.
 
 #### Payment Flow
 ```
@@ -676,12 +684,15 @@ Registers a `ModelMapper` Spring bean for object-to-object mapping.
 | Method | URL | Auth | Description |
 |--------|-----|:----:|-------------|
 | POST | `/api/auth/register` | ❌ | Register new user |
-| POST | `/api/auth/login` | ❌ | Login, receive JWT token |
+| POST | `/api/auth/login` | ❌ | Login, receive JWT access + refresh token |
+| POST | `/api/auth/refresh` | ❌ | Rotate refresh token and issue new access token |
+| POST | `/api/auth/logout` | ❌ | Invalidate refresh token |
 
 ### Users
 | Method | URL | Auth | Description |
 |--------|-----|:----:|-------------|
-| POST | `/api/users` | ✅ | Create user |
+| POST | `/api/users` | ✅ (Admin) | Create user |
+| GET | `/api/users` | ✅ (Admin) | Get all users |
 | GET | `/api/users/profile` | ✅ | Get my profile |
 
 ### Categories
@@ -706,20 +717,29 @@ Registers a `ModelMapper` Spring bean for object-to-object mapping.
 ### Cart
 | Method | URL | Auth | Description |
 |--------|-----|:----:|-------------|
-| POST | `/api/cart/{userId}` | ✅ | Add item to cart |
-| GET | `/api/cart/{userId}` | ✅ | Get cart |
-| PUT | `/api/cart/{userId}/{productId}?quantity=N` | ✅ | Update item quantity |
-| DELETE | `/api/cart/{userId}/{productId}` | ✅ | Remove item |
-| DELETE | `/api/cart/{userId}` | ✅ | Clear entire cart |
+| POST | `/api/cart` | ✅ | Add item to cart |
+| GET | `/api/cart` | ✅ | Get my cart |
+| PUT | `/api/cart/{productId}?quantity=N` | ✅ | Update item quantity |
+| DELETE | `/api/cart/{productId}` | ✅ | Remove item |
+| DELETE | `/api/cart` | ✅ | Clear entire cart |
+
+### Coupons
+| Method | URL | Auth | Description |
+|--------|-----|:----:|-------------|
+| POST | `/api/coupons` | ✅ (Admin) | Create coupon |
+| GET | `/api/coupons` | ✅ (Admin) | Get all coupons |
+| DELETE | `/api/coupons/{id}` | ✅ (Admin) | Delete coupon |
+| GET | `/api/coupons/validate?code=CODE&orderAmount=100` | ✅ | Validate coupon discount |
 
 ### Orders
 | Method | URL | Auth | Description |
 |--------|-----|:----:|-------------|
-| POST | `/api/orders/create` | ✅ | Place order from cart |
-| GET | `/api/orders/{orderId}` | ✅ | Get order by ID |
-| GET | `/api/orders/my` | ✅ | Get my orders |
-| GET | `/api/orders/all` | ✅ | Get all orders (admin) |
-| PUT | `/api/orders/{orderId}/status?status=SHIPPED` | ✅ | Update order status |
+| POST | `/api/orders/create` | ✅ | Place order from cart (optional couponCode) |
+| GET | `/api/orders/{orderId}` | ✅ | Get order by ID (owner or admin) |
+| GET | `/api/orders/my?page=0&size=10` | ✅ | Get my orders (paginated) |
+| PUT | `/api/orders/{orderId}/cancel` | ✅ | Cancel order & restore stock |
+| GET | `/api/orders/all?page=0&size=10` | ✅ (Admin) | Get all orders (paginated) |
+| PUT | `/api/orders/{orderId}/status?status=SHIPPED` | ✅ (Admin) | Update order status |
 
 ### Wishlist
 | Method | URL | Auth | Description |
@@ -951,35 +971,11 @@ java -jar target/auth-service-0.0.1-SNAPSHOT.jar
 
 ---
 
-## 15. Known Limitations & Future Improvements
+## 15. Future Enhancements (Optional)
 
-### Current Limitations
-
-| Area | Issue |
-|------|-------|
-| Package naming | `pement` package should be named `payment` |
-| Cart endpoints | Use `userId` path variable instead of SecurityContext (inconsistent with other modules) |
-| Order controller | Does not wrap responses in `ApiResponse<>` (inconsistent) |
-| Notifications | Not automatically triggered on order status changes |
-| Role enforcement | No `@PreAuthorize` to restrict admin-only endpoints |
-| Pagination | All list endpoints return full data (no `Pageable`) |
-| Input validation | No `@Valid` / `@NotBlank` / `@Min` on request DTOs |
-| Image upload | `imageUrl` is plain string — no real file upload |
-
-### Suggested Improvements
-
-1. **Role-based access control** — add `@PreAuthorize("hasRole('ADMIN')")` on admin endpoints
-2. **Pagination** — use `Pageable` on product, order, and notification list endpoints
-3. **Bean Validation** — add `@Valid` + `@NotBlank`, `@Min`, `@Max` to all request DTOs
-4. **Auto-notifications** — trigger `NotificationService.sendNotification()` in `OrderServiceImpl` on status change
-5. **Fix Cart controller** — use `SecurityContextHolder` instead of `userId` path variable
-6. **Coupon / Discount system** — implement using the already-defined `CouponType` enum
-7. **Image upload** — integrate AWS S3 or local file storage
-8. **Email notifications** — add Spring Mail for order confirmation emails
-9. **Refresh token** — implement refresh token for seamless re-authentication
-10. **Rate limiting** — protect auth endpoints against brute force
-11. **Fix package typo** — rename `pement` → `payment`
-12. **Stock management** — decrement product stock when order is placed
+- **Image upload** — integrate AWS S3 or local file storage (`imageUrl` is currently a URL string)
+- **Email notifications** — add Spring Mail for order confirmation emails
+- **Rate limiting** — protect auth endpoints against brute force
 
 ---
 

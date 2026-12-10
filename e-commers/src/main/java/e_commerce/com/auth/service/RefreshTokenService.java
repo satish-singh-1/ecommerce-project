@@ -28,8 +28,9 @@ public class RefreshTokenService {
      */
     @Transactional
     public RefreshToken createRefreshToken(User user) {
-        // Delete existing token (one-per-user policy)
+        // Delete existing token and flush so INSERT doesn't collide with @OneToOne unique constraint
         refreshTokenRepository.deleteByUser(user);
+        refreshTokenRepository.flush();
 
         RefreshToken refreshToken = RefreshToken.builder()
                 .user(user)

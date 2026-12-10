@@ -12,9 +12,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class AuthServiceImpl implements AuthService {
 
     private final UserRepository userRepository;
@@ -85,9 +87,11 @@ public class AuthServiceImpl implements AuthService {
 
         User user = refreshToken.getUser();
         String newAccessToken = jwtService.generateToken(user);
+        RefreshToken rotatedToken = refreshTokenService.createRefreshToken(user);
 
         return RefreshTokenResponse.builder()
                 .accessToken(newAccessToken)
+                .refreshToken(rotatedToken.getToken())
                 .tokenType("Bearer")
                 .expiresIn(jwtExpiration)
                 .build();

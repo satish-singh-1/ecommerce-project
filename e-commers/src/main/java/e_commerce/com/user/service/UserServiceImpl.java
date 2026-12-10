@@ -1,27 +1,29 @@
 package e_commerce.com.user.service;
 
-
 import e_commerce.com.common.enums.Role;
 import e_commerce.com.common.exception.BadRequestException;
+import e_commerce.com.common.exception.ResourceNotFoundException;
 import e_commerce.com.user.dto.UserRequest;
 import e_commerce.com.user.dto.UserResponse;
-
+import e_commerce.com.user.entity.User;
 import e_commerce.com.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import e_commerce.com.user.entity.User;
+
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
 
-    @Autowired
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
     @Override
-    public UserResponse createUser( UserRequest request ) {
+    public UserResponse createUser(UserRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new BadRequestException("Email already exists");
         }
@@ -35,11 +37,34 @@ public class UserServiceImpl implements UserService {
                 .build();
         User savedUser = userRepository.save(user);
 
+        return mapToResponse(savedUser);
+    }
+
+    @Override
+    public UserResponse getCurrentUserProfile() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+        return mapToResponse(user);
+    }
+
+    @Override
+    public List<UserResponse> getAllUsers() {
+        return userRepository.findAll()
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
+    private UserResponse mapToResponse(User user) {
         return UserResponse.builder()
-                .id(savedUser.getId())
-                .name(savedUser.getName())
-                .email(savedUser.getEmail())
-                .role(savedUser.getRole().name())
+                .id(user.getId())
+                .name(user.getName())
+                .email(user.getEmail())
+                .role(user.getRole().name())
                 .build();
     }
 }

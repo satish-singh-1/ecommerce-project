@@ -37,12 +37,11 @@ public class AuthController {
     }
 
     /**
-     * Refresh — exchange a valid refresh token for a new access token.
-     * No @Valid needed as the field is just a plain string.
+     * Refresh — exchange a valid refresh token for a new access token & rotated refresh token.
      */
     @PostMapping("/refresh")
     public ResponseEntity<RefreshTokenResponse> refreshToken(
-            @RequestBody RefreshTokenRequest request
+            @Valid @RequestBody RefreshTokenRequest request
     ) {
         return ResponseEntity.ok(authService.refreshToken(request));
     }
@@ -50,7 +49,7 @@ public class AuthController {
     /** Logout — invalidates the refresh token so it cannot be reused */
     @PostMapping("/logout")
     public ResponseEntity<ApiResponse<Void>> logout(
-            @RequestBody RefreshTokenRequest request
+            @Valid @RequestBody RefreshTokenRequest request
     ) {
         authService.logout(request);
         return ResponseEntity.ok(

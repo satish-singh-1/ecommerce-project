@@ -4,16 +4,15 @@
 
 | Version | Supported |
 |---------|-----------|
-| `main` (active) | Yes |
+| `main`  | Yes       |
 
-## Security Controls in This Project
+## Security Practices
 
-- **Stateless JWT Authentication**: Signed with HMAC-SHA256 using an environment-provided `JWT_SECRET`.
-- **Refresh Token Rotation**: Old refresh tokens are invalidated on `/api/auth/refresh` and cleared on `/api/auth/logout`.
-- **Password Storage**: Passwords are hashed using BCrypt (`BCryptPasswordEncoder`).
-- **Role & Ownership Enforcement**: Admin endpoints require `ROLE_ADMIN` via `@PreAuthorize`, and user resources (cart, orders, payments, reviews, notifications) verify ownership against the authenticated JWT principal.
-- **Environment Configuration**: Database credentials and JWT secrets are externalized via environment variables (`.env` is gitignored).
+- Stateless HMAC-SHA256 JWT auth with `JWT_SECRET` read from environment variables
+- Refresh token rotation on `/api/auth/refresh` and invalidation on `/api/auth/logout`
+- BCrypt password hashing
+- Role checks (`ROLE_ADMIN`) and user ownership checks across orders, payments, cart, reviews, and notifications
 
-## Reporting a Vulnerability
+## Reporting Issues
 
-If you discover a security vulnerability, please **do not** open a public GitHub issue. Instead, report it privately via GitHub Security Advisories or contact the maintainer (`@satish-singh-1`) directly with reproduction details. We will acknowledge receipt and work on a fix promptly.
+If you find a security bug, please don't open a public issue. Contact `satishkumarsingh2092003@gmail.com` or use GitHub Security Advisories with details to reproduce it.

@@ -1,45 +1,25 @@
-# Contributing to ShopStack API
+# Contributing
 
-Thank you for your interest in contributing! Please follow these guidelines to keep the codebase clean, secure, and consistent.
+## Local Setup
 
-## Getting Started
-
-1. Fork the repository and clone your fork:
+1. Fork the repo and clone it:
    ```bash
    git clone https://github.com/<your-username>/shopstack-api.git
    cd shopstack-api/e-commers
    ```
-2. Create a feature or fix branch from `main`:
+2. Create a branch from `main`:
    ```bash
-   git checkout -b feat/your-feature-name
+   git checkout -b feat/your-change
    ```
-3. Run the test suite (uses H2 in-memory DB, no local MySQL required):
+3. Run tests before and after your changes (uses H2 in-memory):
    ```bash
    ./mvnw clean test
    ```
 
-## Coding Standards
+## Guidelines
 
-- **Java 21 & Spring Boot 3.5.x** conventions; follow the feature-based package structure (`controller`, `service`, `repository`, `dto`, `entity`).
-- Wrap controller responses in `ApiResponse<T>`.
-- Add Bean Validation (`@Valid`, `@NotBlank`, `@NotNull`, etc.) on all request DTOs.
-- Protect admin endpoints with `@PreAuthorize("hasRole('ADMIN')")` and verify resource ownership in services.
-- Never hardcode secrets or commit `.env` files.
-- Add unit tests (Mockito) and/or MockMvc integration tests for new features or bug fixes.
-
-## Commit Message Convention
-
-We follow [Conventional Commits](https://www.conventionalcommits.org/):
-
-- `feat(<scope>): add new capability`
-- `fix(<scope>): resolve a bug`
-- `refactor(<scope>): code restructuring without behavior change`
-- `test(<scope>): add or update tests`
-- `docs: update documentation`
-- `chore: build, CI, or dependency updates`
-
-## Pull Request Process
-
-1. Ensure `./mvnw clean test` passes with zero failures.
-2. Update `README.md` or `e-commers/implementation.md` when adding or changing API endpoints.
-3. Open a Pull Request targeting `main` and complete the PR checklist.
+- Follow the existing feature package structure (`controller`, `service`, `repository`, `dto`, `entity`).
+- Wrap API responses in `ApiResponse<T>` and add Bean Validation (`@Valid`) on request DTOs.
+- Protect admin routes with `@PreAuthorize("hasRole('ADMIN')")` and check resource ownership in services.
+- Keep secrets out of git (use `.env` / environment variables).
+- Update docs if you add or change endpoints, and include unit/integration tests for new behavior.

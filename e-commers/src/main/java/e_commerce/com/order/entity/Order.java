@@ -11,7 +11,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-
 @Entity
 @Table(name = "orders")
 @Getter
@@ -21,23 +20,16 @@ import java.util.List;
 @Builder
 public class Order {
 
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-
     @Column(nullable = false, unique = true)
     private String orderNumber;
 
-
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(
-            name = "user_id",
-            nullable = false
-    )
+    @JoinColumn(name = "user_id", nullable = false)
     private User user;
-
 
     @OneToMany(
             mappedBy = "order",
@@ -47,28 +39,26 @@ public class Order {
     @Builder.Default
     private List<OrderItem> orderItems = new ArrayList<>();
 
-
     @Column(nullable = false)
     private BigDecimal totalAmount;
 
+    private String couponCode;
+
+    @Builder.Default
+    private BigDecimal discountAmount = BigDecimal.ZERO;
 
     @Enumerated(EnumType.STRING)
     private OrderStatus orderStatus;
 
-
     @Enumerated(EnumType.STRING)
     private PaymentStatus paymentStatus;
 
-
     private String shippingAddress;
-
 
     private LocalDateTime orderDate;
 
-
     @PrePersist
-    protected void onCreate(){
+    protected void onCreate() {
         orderDate = LocalDateTime.now();
     }
-
 }

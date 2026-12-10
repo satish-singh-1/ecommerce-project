@@ -8,7 +8,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
-
 @Getter
 @Setter
 @NoArgsConstructor
@@ -16,12 +15,15 @@ import java.util.List;
 @Builder
 public class OrderResponse {
 
-
     private Long id;
 
     private String orderNumber;
 
     private BigDecimal totalAmount;
+
+    private String couponCode;
+
+    private BigDecimal discountAmount;
 
     private OrderStatus orderStatus;
 
@@ -32,6 +34,4 @@ public class OrderResponse {
     private LocalDateTime orderDate;
 
     private List<OrderItemResponse> items;
-
-
 }

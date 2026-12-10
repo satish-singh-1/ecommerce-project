@@ -9,11 +9,13 @@ import e_commerce.com.product.repository.ProductRepository;
 import e_commerce.com.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class AdminServiceImpl implements AdminService {
 
     private final UserRepository userRepository;
@@ -29,28 +31,16 @@ public class AdminServiceImpl implements AdminService {
         long totalOrders = orderRepository.count();
         long totalCategories = categoryRepository.count();
 
-        BigDecimal totalRevenue = orderRepository.findAll()
-                .stream()
-                .filter(o -> PaymentStatus.PAID.equals(o.getPaymentStatus()))
-                .map(o -> o.getTotalAmount() != null ? o.getTotalAmount() : BigDecimal.ZERO)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-        long pendingOrders = orderRepository.findAll()
-                .stream()
-                .filter(o -> OrderStatus.PENDING.equals(o.getOrderStatus()))
-                .count();
-
-        long deliveredOrders = orderRepository.findAll()
-                .stream()
-                .filter(o -> OrderStatus.DELIVERED.equals(o.getOrderStatus()))
-                .count();
+        BigDecimal totalRevenue = orderRepository.sumTotalAmountByPaymentStatus(PaymentStatus.PAID);
+        long pendingOrders = orderRepository.countByOrderStatus(OrderStatus.PENDING);
+        long deliveredOrders = orderRepository.countByOrderStatus(OrderStatus.DELIVERED);
 
         return DashboardResponse.builder()
                 .totalUsers(totalUsers)
                 .totalProducts(totalProducts)
                 .totalOrders(totalOrders)
                 .totalCategories(totalCategories)
-                .totalRevenue(totalRevenue)
+                .totalRevenue(totalRevenue != null ? totalRevenue : BigDecimal.ZERO)
                 .pendingOrders(pendingOrders)
                 .deliveredOrders(deliveredOrders)
                 .build();

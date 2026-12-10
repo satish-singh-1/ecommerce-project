@@ -1,5 +1,7 @@
 # E-Commerce REST API
 
+[![Java CI with Maven](https://github.com/satish-singh-1/ecommerce-project/actions/workflows/ci.yml/badge.svg)](https://github.com/satish-singh-1/ecommerce-project/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Java](https://img.shields.io/badge/Java-21-orange.svg?logo=openjdk&logoColor=white)](https://openjdk.org/projects/jdk/21/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.16-brightgreen.svg?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
 [![Spring Security](https://img.shields.io/badge/Spring%20Security-JWT-blue.svg?logo=springsecurity&logoColor=white)](https://spring.io/projects/spring-security)
@@ -126,7 +128,16 @@ JWT_EXPIRATION=86400000
 .\mvnw.cmd spring-boot:run
 ```
 
-### 4. Explore API Docs & Health
+### 4. Run with Docker Compose (Optional)
+
+Launch MySQL 8.4 and the API together without installing MySQL locally:
+
+```bash
+cd e-commers
+docker compose up --build
+```
+
+### 5. Explore API Docs & Health
 
 - **Swagger UI:** `http://localhost:8080/swagger-ui.html`
 - **OpenAPI JSON:** `http://localhost:8080/api-docs`
@@ -168,6 +179,19 @@ The test suite uses an **H2 in-memory database** (`src/test/resources/applicatio
 ```
 
 Includes **32 tests** across unit test suites (`AuthService`, `ProductService`, `CartService`, `CouponService`, `OrderService`, `PaymentService`, `NotificationService`), Spring context loading, and end-to-end `MockMvc` integration testing.
+
+---
+
+## Contributing & Security
+
+- Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a Pull Request.
+- For security vulnerabilities, please review [SECURITY.md](SECURITY.md).
+
+---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
 
 ---
 
